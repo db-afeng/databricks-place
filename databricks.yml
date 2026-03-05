@@ -1,0 +1,16 @@
+bundle:
+  name: databricks-place
+
+include:
+  - resources/*.yml
+
+variables:
+  mega_prompt_model:
+    default: "databricks-claude-opus-4-6"
+
+targets:
+  dev:
+    default: true
+    mode: development
+    workspace:
+      profile: azure-fe-east

@@ -1,0 +1,13 @@
+command: ["uvicorn", "prompt_app.backend.app:app", "--workers", "2"]
+
+env:
+  - name: GUARDRAIL_MODEL_ENDPOINT
+    value: "databricks-gpt-oss-20b"
+  - name: DATABRICKS_CATALOG
+    value: "alex_feng"
+  - name: DATABRICKS_SCHEMA
+    value: "databricks_place"
+  - name: DATABRICKS_WAREHOUSE_ID
+    value: "148ccb90800933a1"
+  - name: MEGA_PROMPT_JOB_ID
+    value: "752132685349431"

@@ -1,0 +1,24 @@
+bundle:
+  name: databricks-place-main
+
+sync:
+  include:
+    - .build
+
+artifacts:
+  default:
+    build: apx build
+
+resources:
+  apps:
+    main-app:
+      name: "databricks-place-main"
+      description: "Databricks Place - The evolving crowd-sourced app"
+      source_code_path: ./.build
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      profile: azure-fe-east

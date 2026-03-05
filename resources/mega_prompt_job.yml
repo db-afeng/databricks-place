@@ -1,0 +1,15 @@
+resources:
+  jobs:
+    mega_prompt_job:
+      name: "[${bundle.target}] Mega Prompt Generator"
+      # Uncomment to enable automatic periodic runs:
+      # trigger:
+      #   periodic:
+      #     interval: 1
+      #     unit: MINUTES
+      tasks:
+        - task_key: generate
+          notebook_task:
+            notebook_path: ../src/jobs/mega_prompt_generator.py
+            base_parameters:
+              model_endpoint: "${var.mega_prompt_model}"
