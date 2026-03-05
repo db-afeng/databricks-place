@@ -5,7 +5,7 @@ from openai import OpenAI
 
 from .core import Dependencies, create_router
 from .lakebase import execute_sql, _fqn
-from .models import PromptIn, PromptOut, StatsOut, TriggerJobOut, VersionOut
+from .models import MegaPromptOut, PromptIn, PromptOut, StatsOut, TriggerJobOut, VersionOut
 from .safety import check_safety
 
 MEGA_PROMPT_JOB_ID = os.environ.get("MEGA_PROMPT_JOB_ID", "")
@@ -124,3 +124,21 @@ def trigger_mega_prompt(ws: Dependencies.Client):
 
     run = ws.jobs.run_now(job_id=int(MEGA_PROMPT_JOB_ID))
     return TriggerJobOut(run_id=run.run_id, status="triggered")
+
+
+@router.get("/mega-prompts/latest", response_model=MegaPromptOut | None, operation_id="getLatestMegaPrompt")
+def get_latest_mega_prompt(ws: Dependencies.Client):
+    rows = execute_sql(ws, f"""
+        SELECT id, prompt_text, created_at, status
+        FROM {_fqn('mega_prompts')}
+        ORDER BY created_at DESC LIMIT 1
+    """)
+    if not rows:
+        return None
+    r = rows[0]
+    return MegaPromptOut(
+        id=int(r["id"]),
+        prompt_text=r["prompt_text"],
+        created_at=r["created_at"] or "",
+        status=r["status"] or "pending",
+    )

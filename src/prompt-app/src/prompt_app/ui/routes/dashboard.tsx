@@ -20,11 +20,21 @@ interface Prompt {
   is_malicious: boolean;
 }
 
+interface MegaPrompt {
+  id: number;
+  prompt_text: string;
+  created_at: string;
+  status: string;
+}
+
 function Dashboard() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [prompts, setPrompts] = useState<Prompt[]>([]);
   const [triggering, setTriggering] = useState(false);
   const [triggerMsg, setTriggerMsg] = useState<{ text: string; type: "success" | "error" } | null>(null);
+  const [megaPrompt, setMegaPrompt] = useState<MegaPrompt | null>(null);
+  const [pollingForResult, setPollingForResult] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   async function refresh() {
     try {
@@ -39,15 +49,48 @@ function Dashboard() {
     }
   }
 
+  async function fetchLatestMegaPrompt(): Promise<MegaPrompt | null> {
+    try {
+      const res = await fetch("/api/mega-prompts/latest");
+      if (res.ok) {
+        const data = await res.json();
+        return data;
+      }
+    } catch { /* ignore */ }
+    return null;
+  }
+
   async function triggerMegaPrompt() {
     setTriggering(true);
     setTriggerMsg(null);
+    setMegaPrompt(null);
+    setCopied(false);
+
+    const beforeMega = await fetchLatestMegaPrompt();
+    const beforeId = beforeMega?.id ?? 0;
+
     try {
       const res = await fetch("/api/trigger-mega-prompt", { method: "POST" });
       const data = await res.json();
       if (res.ok) {
-        setTriggerMsg({ text: `Job triggered! Run ID: ${data.run_id}`, type: "success" });
-        setTimeout(refresh, 2000);
+        setTriggerMsg({ text: `Job triggered! Waiting for result...`, type: "success" });
+        setPollingForResult(true);
+
+        const poll = setInterval(async () => {
+          const latest = await fetchLatestMegaPrompt();
+          if (latest && latest.id > beforeId) {
+            clearInterval(poll);
+            setMegaPrompt(latest);
+            setPollingForResult(false);
+            setTriggerMsg({ text: `Mega-prompt #${latest.id} generated!`, type: "success" });
+            refresh();
+          }
+        }, 3000);
+
+        setTimeout(() => {
+          clearInterval(poll);
+          setPollingForResult(false);
+        }, 300000);
       } else {
         setTriggerMsg({ text: data.detail || "Failed to trigger", type: "error" });
       }
@@ -56,6 +99,13 @@ function Dashboard() {
     } finally {
       setTriggering(false);
     }
+  }
+
+  async function copyToClipboard() {
+    if (!megaPrompt) return;
+    await navigator.clipboard.writeText(megaPrompt.prompt_text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   }
 
   useEffect(() => {
@@ -98,6 +148,35 @@ function Dashboard() {
             </span>
           )}
         </div>
+
+        {pollingForResult && (
+          <div className="border rounded-xl bg-card p-6 mb-6 flex items-center gap-3">
+            <span className="w-4 h-4 border-2 border-orange-400 border-t-transparent rounded-full animate-spin" />
+            <span className="text-muted-foreground">Generating mega-prompt... this may take a minute or two.</span>
+          </div>
+        )}
+
+        {megaPrompt && (
+          <div className="border rounded-xl bg-card mb-6 overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3 border-b bg-muted/30">
+              <span className="font-semibold text-sm">
+                Mega-Prompt #{megaPrompt.id}
+                <span className="ml-2 text-xs text-muted-foreground font-normal">
+                  {new Date(megaPrompt.created_at).toLocaleString()}
+                </span>
+              </span>
+              <button
+                onClick={copyToClipboard}
+                className="px-3 py-1.5 rounded-md text-xs font-semibold bg-orange-600 hover:bg-orange-700 text-white transition"
+              >
+                {copied ? "Copied!" : "Copy"}
+              </button>
+            </div>
+            <pre className="p-4 text-sm whitespace-pre-wrap break-words max-h-96 overflow-y-auto select-all">
+              {megaPrompt.prompt_text}
+            </pre>
+          </div>
+        )}
 
         <div className="flex items-center gap-2 mb-4">
           <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />

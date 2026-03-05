@@ -54,7 +54,7 @@ def find_warehouse(ws: WorkspaceClient) -> str:
 def fetch_pending_mega_prompt(ws: WorkspaceClient, wh_id: str) -> dict | None:
     rows = execute_sql(ws, wh_id, f"""
         SELECT id, prompt_text FROM {CATALOG}.{SCHEMA}.mega_prompts
-        WHERE status = 'pending'
+        WHERE status = 'pending' OR status = 'failed'
         ORDER BY created_at ASC LIMIT 1
     """)
     if not rows:
@@ -68,24 +68,14 @@ def fetch_pending_mega_prompt(ws: WorkspaceClient, wh_id: str) -> dict | None:
 
 
 def run_claude_code(prompt: str, app_dir: str) -> tuple[bool, str]:
-    full_prompt = (
-        f"Apply the following changes to this React + FastAPI (APX) application. "
-        f"After making changes, verify there are no type errors or lint issues. "
-        f"Do NOT deploy the app — just make the code changes.\n\n"
-        f"--- CHANGES TO APPLY ---\n{prompt}"
-    )
-    try:
-        result = subprocess.run(
-            ["claude", "-p", full_prompt, "--dangerously-skip-permissions"],
-            capture_output=True, text=True, timeout=300,
-            cwd=app_dir,
-        )
-        output = result.stdout + result.stderr
-        return result.returncode == 0, output
-    except subprocess.TimeoutExpired:
-        return False, "Claude Code timed out after 5 minutes"
-    except FileNotFoundError:
-        return False, "Claude Code CLI not found. Install it first."
+    print(f"\n{'─'*60}")
+    print("MEGA-PROMPT TO APPLY:")
+    print(f"{'─'*60}")
+    print(prompt)
+    print(f"{'─'*60}")
+    print(f"App dir: {app_dir}")
+    print(f"{'─'*60}\n")
+    return True, "Printed to terminal (Claude Code disabled)"
 
 
 def deploy_app(app_name: str, app_dir: str, profile: str) -> tuple[bool, str]:

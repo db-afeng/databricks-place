@@ -33,3 +33,10 @@ class StatsOut(BaseModel):
 class TriggerJobOut(BaseModel):
     run_id: int
     status: str
+
+
+class MegaPromptOut(BaseModel):
+    id: int
+    prompt_text: str
+    created_at: str
+    status: str

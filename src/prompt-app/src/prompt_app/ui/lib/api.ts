@@ -15,6 +15,12 @@ export class ApiError extends Error {
 export interface HTTPValidationError {
     detail?: ValidationError[];
 }
+export interface MegaPromptOut {
+    created_at: string;
+    id: number;
+    prompt_text: string;
+    status: string;
+}
 export interface PromptIn {
     prompt_text: string;
 }
@@ -44,6 +50,58 @@ export interface ValidationError {
 }
 export interface VersionOut {
     version: string;
+}
+export const getLatestMegaPrompt = async (options?: RequestInit): Promise<{
+    data: MegaPromptOut | null;
+}> =>{
+    const res = await fetch("/api/mega-prompts/latest", {
+        ...options,
+        method: "GET"
+    });
+    if (!res.ok) {
+        const body = await res.text();
+        let parsed: unknown;
+        try {
+            parsed = JSON.parse(body);
+        } catch  {
+            parsed = body;
+        }
+        throw new ApiError(res.status, res.statusText, parsed);
+    }
+    return {
+        data: await res.json()
+    };
+};
+export const getLatestMegaPromptKey = ()=>{
+    return [
+        "/api/mega-prompts/latest"
+    ] as const;
+};
+export function useGetLatestMegaPrompt<TData = {
+    data: MegaPromptOut | null;
+}>(options?: {
+    query?: Omit<UseQueryOptions<{
+        data: MegaPromptOut | null;
+    }, ApiError, TData>, "queryKey" | "queryFn">;
+}) {
+    return useQuery({
+        queryKey: getLatestMegaPromptKey(),
+        queryFn: ()=>getLatestMegaPrompt(),
+        ...options?.query
+    });
+}
+export function useGetLatestMegaPromptSuspense<TData = {
+    data: MegaPromptOut | null;
+}>(options?: {
+    query?: Omit<UseSuspenseQueryOptions<{
+        data: MegaPromptOut | null;
+    }, ApiError, TData>, "queryKey" | "queryFn">;
+}) {
+    return useSuspenseQuery({
+        queryKey: getLatestMegaPromptKey(),
+        queryFn: ()=>getLatestMegaPrompt(),
+        ...options?.query
+    });
 }
 export interface ListPromptsParams {
     status?: string | null;

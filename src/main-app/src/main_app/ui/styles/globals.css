@@ -121,3 +121,72 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* ===== CHAOS MODE ANIMATIONS ===== */
+
+@keyframes chaos-swim-right {
+  0% {
+    transform: translateX(-250px) translateY(0px);
+  }
+  25% {
+    transform: translateX(calc(25vw)) translateY(calc(var(--bob, 15px) * -1));
+  }
+  50% {
+    transform: translateX(calc(50vw)) translateY(0px);
+  }
+  75% {
+    transform: translateX(calc(75vw)) translateY(var(--bob, 15px));
+  }
+  100% {
+    transform: translateX(calc(100vw + 250px)) translateY(0px);
+  }
+}
+
+@keyframes chaos-swim-left {
+  0% {
+    transform: translateX(calc(100vw + 250px)) translateY(0px);
+  }
+  25% {
+    transform: translateX(calc(75vw)) translateY(var(--bob, 15px));
+  }
+  50% {
+    transform: translateX(calc(50vw)) translateY(0px);
+  }
+  75% {
+    transform: translateX(calc(25vw)) translateY(calc(var(--bob, 15px) * -1));
+  }
+  100% {
+    transform: translateX(-250px) translateY(0px);
+  }
+}
+
+@keyframes chaos-anime-fade {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.1) rotate(5deg);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(1) rotate(-3deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.5) rotate(10deg);
+  }
+}
+
+.chaos-swim-right {
+  animation-name: chaos-swim-right;
+}
+
+.chaos-swim-left {
+  animation-name: chaos-swim-left;
+}
+
+.chaos-anime-pop {
+  animation: chaos-anime-fade 1.5s ease-in-out forwards;
+}
